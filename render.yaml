@@ -3,8 +3,8 @@ services:
     name: jourrrney-backend
     runtime: node
     plan: free
-    # DATABASE: on this free plan the SQLite file is wiped on every restart and deploy (all accounts lost).
-    # To keep it, change this to a paid plan (e.g. starter, $7 a month) and add, under this service:
+    # DATABASE: on this free plan the SQLite file is wiped on every restart and deploy. The free way to keep it is
+    # the encrypted backup set by the BACKUP_* variables below. The paid way: change this to a paid plan (e.g. starter, $7 a month) and add, under this service:
     #   disk:
     #     name: journey-data
     #     mountPath: /var/data
@@ -62,4 +62,16 @@ services:
       - key: PUBLIC_BASE_URL
         value: https://jourrrney-backend.onrender.com
       - key: SUPPORT_EMAIL
+        sync: false
+      # Free-plan database backup (src/lib/backup.js; README "Free backup of the database"). All five or none.
+      # The encryption key is yours alone: without it the backups cannot be read.
+      - key: BACKUP_S3_ENDPOINT
+        sync: false
+      - key: BACKUP_S3_BUCKET
+        sync: false
+      - key: BACKUP_S3_KEY_ID
+        sync: false
+      - key: BACKUP_S3_SECRET
+        sync: false
+      - key: BACKUP_ENCRYPTION_KEY
         sync: false

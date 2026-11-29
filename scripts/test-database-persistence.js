@@ -64,7 +64,8 @@ async function check(name, fn) {
       assert.equal(r.json.serverStarts, 1);
       assert.equal(r.json.pathConfigured, true);
       assert.ok(!Number.isNaN(Date.parse(r.json.createdAt)));
-      assert.deepEqual(Object.keys(r.json).sort(), ["createdAt", "pathConfigured", "serverStarts"], "no personal data in it");
+      assert.deepEqual(Object.keys(r.json).sort(), ["backup", "createdAt", "pathConfigured", "serverStarts"], "no personal data in it");
+      assert.deepEqual(r.json.backup, { enabled: false, lastBackupAt: null, failing: false, replacedByNewerServer: false });
       before = r.json;
     });
 

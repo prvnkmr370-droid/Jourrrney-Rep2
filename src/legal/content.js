@@ -17,7 +17,7 @@
  * comes from SUPPORT_EMAIL) and a pointer to the Google Play page in the app.
  */
 
-const UPDATED = "13 November 2026";
+const UPDATED = "29 November 2026";
 
 // Two optional facts about the owner, used by the Terms below. Leave them empty and the Terms use general wording
 // that is still correct; fill them in and the same sentences name them.
@@ -36,7 +36,7 @@ const PRIVACY = {
           list: [
             "You can use Jourrrney without an account.",
             "If you create an account, we keep your email address and name so you can get back to your account. If you sign up with your email, we also keep the date you confirmed you are 18 or over.",
-            "We do not sell your information, show ads, or use tracking or analytics tools.",
+            "We do not sell your information, show ads, or follow what you do in other apps and websites.",
             "Tia's AI answers are for people who are signed in. When you are signed in, what you type to Tia is sent to AI services so they can write an answer.",
             "Without an account, nothing you type to Tia is sent to AI services.",
             "You can delete your account and everything we keep about you at any time.",
@@ -54,6 +54,7 @@ const PRIVACY = {
             "If you create an account with your email: the date and time you confirmed that you are 18 or over.",
             "Details you choose to add to your profile: a short bio, languages, where you live, and whether you like the light or dark screen.",
             "A short history of your recent trip-planning questions and lookups (up to 100 notes), so Tia's answers can build on them. You can clear this any time in Settings.",
+            "Star ratings you give to places, if any (see \"Star ratings\" below).",
             "A scrambled copy of the sign-in code we email you. It cannot be read back, and it stops working after 10 minutes.",
           ],
         },
@@ -64,14 +65,24 @@ const PRIVACY = {
       heading: "What stays on your phone",
       body: [
         "These are saved on your phone and are never sent to us: your recent searches, the places you heart, your saved trips, your safety settings and any emergency contacts you add, and the app's look and feel. Removing the app removes them.",
+        "If you are planning a trip and the app asks you to sign in, what you have chosen so far (and a message to Tia that was waiting) is also saved on your phone so it is still there afterwards. It is sent only when Tia answers it after you have signed in. It is removed once your plan is made, when you sign out, or after three days.",
+        "SOS: when you hold the SOS button or send a test, the app writes a text to the emergency contacts you added, with your message, the time and, if you allow location, where you are. It opens in your phone's own messaging app and goes only if you tap Send there, as a normal text from your number. It does not pass through our server. Add only people who have agreed to receive it.",
       ],
     },
     {
       heading: "When you plan a trip with Tia",
       body: [
         "Tia's AI answers are for people who are signed in. When you are signed in and ask Tia something that needs AI, the app sends your message, the place you are travelling to and from, how many of you are going, and the other trip details you chose, to our server. Our server passes them to AI services (currently Google Gemini and Groq) which write the reply. We do not send your name or email address to them.",
-        "Please do not type private details such as passwords, bank details or ID numbers into the chat.",
+        "What the AI services may do with it: we use Google's Gemini service on its free tier. Google says that on the free tier it may use what is sent, and the replies, to improve its products and AI, and that people may review it after Google separates it from the account that sent it. Groq says it does not keep requests by default, and may keep them for up to 30 days to fix errors or look into misuse.",
+        "So please do not type private or sensitive details into the chat, such as passwords, bank details, ID numbers or health information.",
         "When you are signed in, we also save a short note of what you asked (see above). If you are not signed in, Tia works only from the guide inside the app: nothing you type is sent to AI services, and nothing you ask is remembered.",
+      ],
+    },
+    {
+      heading: "Star ratings",
+      body: [
+        "If you rate a place, we keep your stars, the place, the date and your confirmation that you have visited it, with your account. Other people see only how many have rated a place and, once at least five have, the average. They never see who rated or what you gave.",
+        "You can change or remove a rating on the place's page at any time. Deleting your account removes all your ratings.",
       ],
     },
     {
@@ -84,13 +95,13 @@ const PRIVACY = {
     {
       heading: "Your location",
       body: [
-        "Jourrrney only uses your location if you allow it, and only to suggest a starting city or show where you are on a map. Your phone's own maps service turns your position into a place name. We do not store your location on our servers, and you can switch it off at any time in your phone's settings.",
+        "Jourrrney only uses your location if you allow it, and only to suggest a starting city, show where you are on a map, or add it to an SOS text that you send. Your phone's own maps service turns your position into a place name. If you tap a ride option, your position is passed to the ride app you chose. We do not store your location on our servers, and you can switch it off at any time in your phone's settings.",
       ],
     },
     {
       heading: "Photos",
       body: [
-        "If you are signed in and tap the camera or photo button in the Tia chat, the picture you choose is sent once, through our server, to an AI service to suggest a destination that looks like it. We do not keep the picture. Without an account, no picture is sent.",
+        "If you are signed in and tap the camera or photo button in the Tia chat, the picture you choose is sent once, through our server, to an AI service to suggest a destination that looks like it. We do not keep the picture, but the AI service may use it as described under \"When you plan a trip with Tia\", so please do not send private photos. Without an account, no picture is sent.",
       ],
     },
     {
@@ -103,7 +114,7 @@ const PRIVACY = {
             "OpenStreetMap and India Post's pincode service: addresses of places.",
             "Wikimedia Commons, Pexels and similar sites: the photos of places you see.",
             "Google Maps and ride apps: only when you tap to open directions or a ride; they then open in that app.",
-            "Expo: the service that delivers app updates to your phone.",
+            "Expo: delivers app updates to your phone. When the app checks for an update it sends a random number that identifies this installation of the app (not your name, email address or phone number), the app version, and a short error note if an update failed to start.",
           ],
         },
       ],
@@ -115,6 +126,7 @@ const PRIVACY = {
         {
           list: [
             "Render: hosts our server and our database, and keeps ordinary server logs (such as the time and internet address of a request) for a short time.",
+            "Backblaze: stores backup copies of our database, so accounts and ratings are not lost when our server restarts. The copies are encrypted before they leave our server, so Backblaze cannot read them. They may be stored outside India.",
             "Resend or Brevo: send you the sign-in code by email, and email us a copy of any report you send, so they see your email address and the report text.",
             "Google Gemini and Groq: the AI services described above.",
             "Google and Facebook (Meta): only if you choose to sign in with them.",
@@ -126,7 +138,7 @@ const PRIVACY = {
     {
       heading: "How long we keep it",
       body: [
-        "We keep your account information until you delete your account. Your AI history keeps your latest 100 notes until you clear it or delete your account. Server logs are kept by our host for a short time only.",
+        "We keep your account information until you delete your account. Your AI history keeps your latest 100 notes until you clear it or delete your account. Encrypted backup copies are kept for about a week, so something you delete usually disappears from them within 10 days. Server logs are kept by our host for a short time only.",
       ],
     },
     {
@@ -139,7 +151,7 @@ const PRIVACY = {
             "Without the app: go to the Delete account page on our website, enter your email address and the code we send you.",
           ],
         },
-        "Deleting removes your email address, name, profile details, AI history and any reports you sent from our database straight away. We do not keep a copy. It cannot be undone. Anything saved only on your phone stays there until you remove the app.",
+        "Deleting removes your email address, name, profile details, AI history, star ratings and any reports you sent from our database straight away. A copy of a report that reached us by email is deleted once it has been dealt with. Encrypted backup copies are replaced, and older ones removed, usually within 10 days. It cannot be undone. Anything saved only on your phone stays there until you remove the app.",
       ],
     },
     {
@@ -236,7 +248,8 @@ const TERMS = {
       heading: "Use your own judgement",
       body: [
         "Comfort Index scores, safety tips and emergency information are general guidance. They are not an official rating, a guarantee, or a prediction about your trip. Conditions change, and nothing here replaces your own judgement or local advice.",
-        "Jourrrney is not an emergency service. It does not call for help or contact anyone for you. In an emergency, call your local emergency number (112 in India).",
+        "Jourrrney is not an emergency service, and it does not call for help or contact anyone by itself. In an emergency, call your local emergency number (112 in India).",
+        "The SOS button only writes a text message to contacts you chose. You send it from your phone's messaging app, and your normal text charges apply. We cannot promise that it is sent, delivered or seen, or that the location in it is right. It needs a working phone signal, so do not rely on it as your only way to get help.",
         "Prices, timings, distances, weather, transport and opening hours are approximate and can be out of date. Check the important details, such as bookings, entry rules, permits and opening times, before you travel.",
         "You are responsible for your own travel decisions, and for following local laws and the rules of the places you visit.",
       ],
@@ -266,7 +279,8 @@ const TERMS = {
             "copy, change, reverse-engineer or resell the app, except where the law allows it;",
             "get into someone else's account, or pretend to be someone else;",
             "use Tia to make something harmful, or to harass anyone;",
-            "use the AI features without signing in, or share an account so that someone else can.",
+            "use the AI features without signing in, or share an account so that someone else can;",
+            "rate a place you have not visited, post ratings you were paid or rewarded for, or use more than one account to change a place's score.",
           ],
         },
       ],
@@ -276,6 +290,7 @@ const TERMS = {
       body: [
         "You own what you write and the photos you choose to share. When you use Tia, you let us use them, and send them to our AI services, only to run the app and give you a reply, as the Privacy Policy explains. We do not show what you write to other users, and we do not use it for advertising.",
         "Things saved only on your phone (hearted places, saved trips, recent searches, safety settings) are not kept by us. If you remove the app or lose your phone, we cannot get them back.",
+        "Star ratings you give may be counted in the average and the number of ratings that other people see for a place. We may remove ratings that look dishonest.",
         "If you send us feedback or ideas, we may use them without owing you anything.",
       ],
     },

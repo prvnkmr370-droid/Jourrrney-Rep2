@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "dev": "node --watch-path=src src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/start.js"
   },
   "license": "ISC",
   "dependencies": {

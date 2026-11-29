@@ -117,3 +117,28 @@ Signing in is never required to use the app, but the AI is what an account unloc
 - **Optional "free taste" mode:** set `AI_GUEST_PROMPT_LIMIT` to a number (say `5`) on the host and a guest gets that many free prompts before the route answers `403 { code: "guest_limit" }`. One prompt is one thing the person did (the app sends the same `X-AI-Prompt-Id` on every call that belongs to it); only answered calls count; the count is kept per phone (`X-Device-Id`) or per network address, with a daily per-address cap (`AI_GUEST_IP_DAILY_CAP`, default 60), in the `ai_guest_prompts` table. This mode is OFF unless you set the number, and the privacy policy and terms describe the OFF state: if you turn it on, update `src/legal/content.js` first (the random phone id and the count are then kept).
 - `node scripts/test-ai-guest-limit.js` checks both modes against a throwaway copy of the server and a fake AI.
 - After changing `src/legal/content.js`, run `node scripts/export-legal-for-app.js`.
+
+## Star ratings
+
+`/ratings` stores one 1 to 5 star rating per signed-in person and place (see `src/routes/ratings.js`).
+
+- After adding or removing places in the app: `node scripts/export-destination-ids.js`.
+- On public launch day, set `RATINGS_START_DATE=YYYY-MM-DD` so testers' ratings stop counting.
+- To remove a dishonest account's ratings: `node scripts/remove-ratings.js <email>`.
+- Ratings live in the same database as accounts: without a persistent disk they are lost on every restart.
+
+## Free backup of the database
+
+For Render's free plan, which erases files on every restart, spin-down and deploy. The server restores the database
+from an S3-compatible bucket (for example Backblaze B2, 10 GB free) before it starts, saves an encrypted copy a few
+seconds after any change and when stopping, and keeps one copy a day for 7 days. See `src/lib/backup.js`.
+
+1. Create a private bucket, set its lifecycle to "Keep only the last version of the file", and make an application
+   key limited to that bucket.
+2. Set `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY_ID`, `BACKUP_S3_SECRET` and
+   `BACKUP_ENCRYPTION_KEY` (`openssl rand -base64 32`; keep your own copy).
+3. Deploy, then open `/health/database`: `backup.enabled` is true and `lastBackupAt` fills in.
+
+If the storage cannot be read at start, the server does not start (the previous deploy keeps running). Changes made
+in the seconds while a new deploy takes over can be lost. To look at or bring back a daily copy:
+`node scripts/restore-backup.js --out restored.sqlite [--date YYYY-MM-DD] [--make-latest]`.

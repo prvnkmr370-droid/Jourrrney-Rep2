@@ -85,13 +85,14 @@ router.get("/", (_req, res) => {
 <ul>
   <li>Explore places by what you enjoy: heritage, beaches, nature and more.</li>
   <li>See how to reach a place, where to stay, and what to know before you go.</li>
+  <li>Rate places you have visited, and see ratings from other signed-in travellers.</li>
   <li>Read safety guidance, including Her Journey, made for women travelling in India.</li>
   <li>Plan a trip with Tia. Tia's replies are written by AI and can be wrong, so check the important details before you travel.</li>
-  <li>Sign in with Google or Facebook to save your favourite places and to use Tia's AI answers.</li>
+  <li>Sign in with your email, Google or Facebook to save your favourite places and to use Tia's AI answers.</li>
 </ul>
 
 <h2>Your information</h2>
-<p>We do not sell your information, show ads or use tracking tools. Read our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>, or <a href="/delete-account">delete your account</a> at any time.</p>
+<p>We do not sell your information or show ads. Read our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>, or <a href="/delete-account">delete your account</a> at any time.</p>
 
 <p style="margin-top:28px">${contactHtml()}</p>`;
   res.type("html").send(page("", inner, { description: HOME_DESCRIPTION }));
@@ -158,7 +159,8 @@ router.get("/delete-account", (_req, res) => {
 <p class="updated">Use this page if you can't open the app, or just prefer the web. In the app, you can also go to Profile, then Settings, then Delete my account.</p>
 <div class="warn">
   <p><strong>This permanently deletes:</strong></p>
-  <ul><li>your email address and name,</li><li>the profile details you added,</li><li>your trip-planning history with Tia.</li></ul>
+  <ul><li>your email address and name,</li><li>the profile details you added,</li><li>your trip-planning history with Tia,</li><li>your star ratings of places,</li><li>any reports of AI replies you sent.</li></ul>
+  <p><strong>Kept for a short time:</strong> our host keeps ordinary server logs (such as the time and internet address of a request). A copy of a report that reached us by email is deleted once the report has been dealt with. Encrypted backup copies of our database are replaced, and older ones removed, usually within 10 days.</p>
   <p>It cannot be undone. Things saved only on your phone, such as hearted places and saved trips, are not on our server and stay on your phone until you remove the app.</p>
 </div>
 
@@ -179,7 +181,7 @@ router.get("/delete-account", (_req, res) => {
 </section>
 
 <section id="step3" hidden>
-  <div class="done"><p><strong>Your account has been deleted.</strong></p><p>Your email address, name, profile details and trip-planning history were removed from our database. Thank you for trying Jourrrney.</p></div>
+  <div class="done"><p><strong>Your account has been deleted.</strong></p><p>Your email address, name, profile details, trip-planning history, star ratings and any reports you sent were removed from our database. Thank you for trying Jourrrney.</p></div>
 </section>
 
 <p style="margin-top:28px">${contactHtml()}</p>`;

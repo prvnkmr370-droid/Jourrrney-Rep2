@@ -16,13 +16,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const Database = require("better-sqlite3");
 
-// SQLITE_PATH puts the database somewhere else: on a hosted server it must be a path on a persistent disk,
-// and the tests (scripts/test-email-flow.js) use it for a throwaway file.
-const dbPath = process.env.SQLITE_PATH || path.join(__dirname, "..", "data.sqlite");
+// Without a persistent disk, a hosted server keeps the database through restarts with encrypted backups
+// (lib/backup.js, started by src/start.js).
+const dbPath = require("./lib/dbPath");
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-if (process.env.RENDER === "true" && !process.env.SQLITE_PATH) {
+if (process.env.RENDER === "true" && !process.env.SQLITE_PATH && !process.env.BACKUP_S3_BUCKET) {
   // Said loudly, once per start, in the host's logs: this is the "all accounts vanish on every deploy" setup.
-  console.warn("[db] WARNING: running on Render without SQLITE_PATH, so the database is on temporary storage and ALL ACCOUNTS ARE LOST on every restart or deploy. Attach a persistent disk and set SQLITE_PATH to a file on it (see README.md).");
+  console.warn("[db] WARNING: running on Render without SQLITE_PATH, so the database is on temporary storage and ALL ACCOUNTS ARE LOST on every restart or deploy. Set up the free backup (BACKUP_* settings) or attach a persistent disk (see README.md).");
 }
 const db = new Database(dbPath);
 db.pragma("journal_mode = WAL");
@@ -54,6 +54,19 @@ db.exec(`
     context TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  -- Star ratings people give to places (routes/ratings.js): one row per person and place, stars only.
+  -- Deleted with the person's account (lib/accountDeletion.js).
+  CREATE TABLE IF NOT EXISTS place_ratings (
+    user_id TEXT NOT NULL,
+    destination_id TEXT NOT NULL,
+    stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+    visited_confirmed_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, destination_id)
+  );
+  CREATE INDEX IF NOT EXISTS place_ratings_place ON place_ratings (destination_id);
 
   CREATE TABLE IF NOT EXISTS login_codes (
     email TEXT PRIMARY KEY,

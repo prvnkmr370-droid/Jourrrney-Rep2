@@ -10,7 +10,9 @@ const planTripRoutes = require("./routes/planTrip");
 const aiMemoryRoutes = require("./routes/aiMemory");
 const legalRoutes = require("./routes/legal");
 const reportsRoutes = require("./routes/reports");
+const ratingsRoutes = require("./routes/ratings");
 const db = require("./db");
+const backup = require("./lib/backup");
 
 const app = express();
 // Render (and most hosts) put a proxy in front: trust one hop so req.ip is the
@@ -31,7 +33,7 @@ app.get("/health", (_req, res) => res.json({ ok: true }));
 // Holds no personal data.
 app.get("/health/database", (_req, res) => {
   const read = (key) => db.prepare("SELECT value FROM meta WHERE key = ?").get(key)?.value ?? null;
-  res.json({ createdAt: read("created_at"), serverStarts: Number(read("server_starts")) || 0, pathConfigured: !!process.env.SQLITE_PATH });
+  res.json({ createdAt: read("created_at"), serverStarts: Number(read("server_starts")) || 0, pathConfigured: !!process.env.SQLITE_PATH, backup: backup.backupStatus() });
 });
 // Public web pages the app stores need: /privacy, /terms, /delete-account.
 app.use(legalRoutes);
@@ -45,10 +47,21 @@ app.use("/places", placesRoutes);
 app.use("/plan-trip", planTripRoutes);
 app.use("/ai-memory", aiMemoryRoutes);
 app.use("/reports", reportsRoutes);
+app.use("/ratings", ratingsRoutes);
 
 const PORT = process.env.PORT || 4000;
 // Bind to 0.0.0.0, not just localhost — the Expo Go app on your phone
 // needs to reach this over the LAN, same as the Metro dev server does.
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Journey backend listening on http://0.0.0.0:${PORT}`);
+  // Only once this server is answering: from the first save on, it is the one that writes the backup.
+  backup.startBackups(db);
 });
+
+// The host says when it is about to stop the server: save the last changes first (it allows 30 seconds).
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.once(signal, async () => {
+    await Promise.race([backup.flush(), new Promise((resolve) => setTimeout(resolve, 25_000))]);
+    process.exit(0);
+  });
+}
