@@ -27,6 +27,7 @@ const { JWT_SECRET } = require("../auth-config");
 const requireAuth = require("../middleware/requireAuth");
 const { configuredProvider, sendLoginCode } = require("../lib/mailer");
 const { deleteAccountById, deleteAccountByEmail } = require("../lib/accountDeletion");
+const { reviewerLogin } = require("../lib/reviewerLogin");
 
 const router = express.Router();
 
@@ -112,6 +113,22 @@ function cleanName(raw, label) {
 
 const NO_ACCOUNT_ERROR = "There's no Jourrrney account for this email yet. Create one to continue.";
 
+/** Keeps one open sign-in code per address (hashed), with its wrong-guess count back at zero. */
+function saveLoginCode(email, code, signupJson) {
+  const expiresAt = new Date(Date.now() + CODE_TTL_MINUTES * 60_000).toISOString();
+  db.prepare(
+    `INSERT INTO login_codes (email, code_hash, expires_at, attempts, signup_json)
+     VALUES (@email, @codeHash, @expiresAt, 0, @signupJson)
+     ON CONFLICT(email) DO UPDATE SET code_hash = @codeHash, expires_at = @expiresAt, attempts = 0, signup_json = @signupJson`,
+  ).run({ email, codeHash: hashCode(code), expiresAt, signupJson });
+}
+
+/** The reviewers' account, made again if a reviewer tried out "Delete my account". An existing one is left as it is. */
+function ensureReviewerAccount(email) {
+  db.prepare("INSERT OR IGNORE INTO users (id, email, name, first_name, last_name, age_confirmed_at) VALUES (?, ?, 'App Reviewer', 'App', 'Reviewer', ?)")
+    .run(crypto.randomUUID(), email, new Date().toISOString());
+}
+
 /** What the app is told about a signed-in person. */
 const userPayload = (u) => ({ id: u.id, email: u.email, name: u.name, firstName: u.first_name ?? null, lastName: u.last_name ?? null });
 
@@ -132,6 +149,16 @@ router.post("/request-code", async (req, res) => {
     return res.status(400).json({ error: "Enter a valid email address." });
   }
   const mode = ["signup", "delete"].includes(req.body?.mode) ? req.body.mode : "signin";
+
+  // App-store reviewers (lib/reviewerLogin.js): nothing is emailed or echoed back, and the code is the fixed one.
+  const reviewer = reviewerLogin();
+  if (reviewer && email === reviewer.email) {
+    const limited = throttle(email, req.ip || "unknown");
+    if (limited) return res.status(429).json({ error: limited });
+    ensureReviewerAccount(email);
+    saveLoginCode(email, reviewer.code, null);
+    return res.json({ ok: true });
+  }
 
   let signup = null;
   if (mode === "signup") {
@@ -167,16 +194,9 @@ router.post("/request-code", async (req, res) => {
   if (limited) return res.status(429).json({ error: limited });
 
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
-  const expiresAt = new Date(Date.now() + CODE_TTL_MINUTES * 60_000).toISOString();
   // The typed details are kept only if they will be used: for an address that already has an account the
   // code just signs in, so they are dropped.
-  const signupJson = signup && !existing ? JSON.stringify(signup) : null;
-
-  db.prepare(
-    `INSERT INTO login_codes (email, code_hash, expires_at, attempts, signup_json)
-     VALUES (@email, @codeHash, @expiresAt, 0, @signupJson)
-     ON CONFLICT(email) DO UPDATE SET code_hash = @codeHash, expires_at = @expiresAt, attempts = 0, signup_json = @signupJson`,
-  ).run({ email, codeHash: hashCode(code), expiresAt, signupJson });
+  saveLoginCode(email, code, signup && !existing ? JSON.stringify(signup) : null);
 
   if (provider) {
     try {

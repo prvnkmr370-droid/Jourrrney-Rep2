@@ -63,6 +63,11 @@ services:
         value: https://jourrrney-backend.onrender.com
       - key: SUPPORT_EMAIL
         sync: false
+      # Sign-in for app-store reviewers (src/lib/reviewerLogin.js). Both or neither; keep them private.
+      - key: REVIEWER_EMAIL
+        sync: false
+      - key: REVIEWER_CODE
+        sync: false
       # Free-plan database backup (src/lib/backup.js; README "Free backup of the database"). All five or none.
       # The encryption key is yours alone: without it the backups cannot be read.
       - key: BACKUP_S3_ENDPOINT

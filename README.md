@@ -127,6 +127,14 @@ Signing in is never required to use the app, but the AI is what an account unloc
 - To remove a dishonest account's ratings: `node scripts/remove-ratings.js <email>`.
 - Ratings live in the same database as accounts: without a persistent disk they are lost on every restart.
 
+## Sign-in for app-store reviewers
+
+Google Play's reviewers need sign-in details that keep working, and cannot read a code emailed to someone else.
+Set `REVIEWER_EMAIL` and `REVIEWER_CODE` (six digits that are not easy to guess) on the host, and give the same two
+to Google under Play Console > App access. That address is never sent an email; its code is always the fixed one,
+with the usual wrong-guess and request limits. Leave either empty to turn it off. Use an address nobody else uses,
+keep both private, and remove or change the code if it leaks. Test: `node scripts/test-reviewer-login.js`.
+
 ## Free backup of the database
 
 For Render's free plan, which erases files on every restart, spin-down and deploy. The server restores the database
