@@ -132,7 +132,7 @@ Traveller interests: ${prefsList}
 Origin city: ${origin || "not specified"}
 Start date: ${startDate || "flexible"}
 Budget: roughly ₹${dailyBudget} per person per day.
-Women's safety rating for this destination: ${d.womenSafety?.score}/10 (${d.womenSafety?.level}).
+Comfort Index for women and solo travellers at this destination: ${d.womenSafety?.score}/10 (level: ${d.womenSafety?.level}). If you mention it, call it the Comfort Index, never a safety score or safety rating.
 ${knownBlock}
 Return ONLY a JSON object (no markdown fences, no commentary) with this exact shape:
 {
