@@ -1,9 +1,9 @@
 /**
  * Deleting an account. Google Play (and Apple) require that anyone who can
  * create an account in the app can also delete it, together with the data tied
- * to it. Everything the server keeps about a person lives in five places:
+ * to it. Everything the server keeps about a person lives in six places:
  * their row in `users`, their `ai_memory` notes, the reports they sent
- * (`ai_reports`), their star ratings (`place_ratings`), and any sign-in code
+ * (`ai_reports`), their reviews of places (`place_ratings`, `comfort_reviews`), and any sign-in code
  * still waiting for their email. All of them go in one transaction, so a failure
  * leaves the account whole rather than half deleted.
  *
@@ -20,6 +20,7 @@ const removeEverything = db.transaction((user) => {
   db.prepare("DELETE FROM ai_memory WHERE user_id = ?").run(user.id);
   db.prepare("DELETE FROM ai_reports WHERE user_id = ?").run(user.id);
   db.prepare("DELETE FROM place_ratings WHERE user_id = ?").run(user.id);
+  db.prepare("DELETE FROM comfort_reviews WHERE user_id = ?").run(user.id);
   db.prepare("DELETE FROM login_codes WHERE email = ?").run(user.email);
   db.prepare("DELETE FROM users WHERE id = ?").run(user.id);
 });

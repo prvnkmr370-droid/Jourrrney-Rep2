@@ -17,7 +17,7 @@
  * comes from SUPPORT_EMAIL) and a pointer to the Google Play page in the app.
  */
 
-const UPDATED = "29 November 2026";
+const UPDATED = "30 November 2026";
 
 // Two optional facts about the owner, used by the Terms below. Leave them empty and the Terms use general wording
 // that is still correct; fill them in and the same sentences name them.
@@ -54,7 +54,7 @@ const PRIVACY = {
             "If you create an account with your email: the date and time you confirmed that you are 18 or over.",
             "Details you choose to add to your profile: a short bio, languages, where you live, and whether you like the light or dark screen.",
             "A short history of your recent trip-planning questions and lookups (up to 100 notes), so Tia's answers can build on them. You can clear this any time in Settings.",
-            "Star ratings you give to places, if any (see \"Star ratings\" below).",
+            "Your reviews of places, if any: star ratings and answers to the comfort questions (see \"Reviews and the Comfort Index\" below).",
             "A scrambled copy of the sign-in code we email you. It cannot be read back, and it stops working after 10 minutes.",
           ],
         },
@@ -79,10 +79,12 @@ const PRIVACY = {
       ],
     },
     {
-      heading: "Star ratings",
+      heading: "Reviews and the Comfort Index",
       body: [
-        "If you rate a place, we keep your stars, the place, the date and your confirmation that you have visited it, with your account. Other people see only how many have rated a place and, once at least five have, the average. They never see who rated or what you gave.",
-        "You can change or remove a rating on the place's page at any time. Deleting your account removes all your ratings.",
+        "If you review a place, we keep your star rating, any answers you give to the comfort questions, the place, the date and your confirmation that you have visited it, with your account.",
+        "With your answers you may also say who you went with and whether you are a woman. Both are optional. We use them only to work out a separate Comfort Index for women and solo travellers, and we keep them only if you answer at least one comfort question.",
+        "Other people see only totals: how many have rated a place and, once at least five have, the average stars; and, once at least five have answered the comfort questions, the Comfort Index and the average for each question. A separate index for women and solo travellers appears only once at least five of them have answered. Nobody sees who answered or what you answered.",
+        "You can change or remove your review on the place's page at any time. Deleting your account removes all your reviews.",
       ],
     },
     {
@@ -126,7 +128,7 @@ const PRIVACY = {
         {
           list: [
             "Render: hosts our server and our database, and keeps ordinary server logs (such as the time and internet address of a request) for a short time.",
-            "Backblaze: stores backup copies of our database, so accounts and ratings are not lost when our server restarts. The copies are encrypted before they leave our server, so Backblaze cannot read them. They may be stored outside India.",
+            "Backblaze: stores backup copies of our database, so accounts and reviews are not lost when our server restarts. The copies are encrypted before they leave our server, so Backblaze cannot read them. They may be stored outside India.",
             "Resend or Brevo: send you the sign-in code by email, and email us a copy of any report you send, so they see your email address and the report text.",
             "Google Gemini and Groq: the AI services described above.",
             "Google and Facebook (Meta): only if you choose to sign in with them.",
@@ -151,7 +153,7 @@ const PRIVACY = {
             "Without the app: go to the Delete account page on our website, enter your email address and the code we send you.",
           ],
         },
-        "Deleting removes your email address, name, profile details, AI history, star ratings and any reports you sent from our database straight away. A copy of a report that reached us by email is deleted once it has been dealt with. Encrypted backup copies are replaced, and older ones removed, usually within 10 days. It cannot be undone. Anything saved only on your phone stays there until you remove the app.",
+        "Deleting removes your email address, name, profile details, AI history, reviews of places and any reports you sent from our database straight away. A copy of a report that reached us by email is deleted once it has been dealt with. Encrypted backup copies are replaced, and older ones removed, usually within 10 days. It cannot be undone. Anything saved only on your phone stays there until you remove the app.",
       ],
     },
     {
@@ -187,7 +189,7 @@ const TERMS = {
           list: [
             "Jourrrney is free to use, and you can use most of it without an account.",
             "Tia's replies are written by AI and can be wrong. Check the important details before you travel.",
-            "Comfort Index scores, safety tips and emergency information are general guidance, not a promise. Jourrrney is not an emergency service.",
+            "The Comfort Index, safety tips and emergency information are general guidance, not a promise. Jourrrney is not an emergency service.",
             "Jourrrney does not take bookings or payments. A stay you book is with the property or the site you use, not with us.",
             "Tia's AI features are for people who are signed in. Everything else works without an account.",
             "Please do not misuse the app or use it to harm others.",
@@ -247,7 +249,7 @@ const TERMS = {
     {
       heading: "Use your own judgement",
       body: [
-        "Comfort Index scores, safety tips and emergency information are general guidance. They are not an official rating, a guarantee, or a prediction about your trip. Conditions change, and nothing here replaces your own judgement or local advice.",
+        "The Comfort Index is worked out from answers given by other travellers. We do not check each answer. The index, safety tips and emergency information are general guidance. They are not an official rating, a guarantee, or a prediction about your trip. Conditions change, and nothing here replaces your own judgement or local advice.",
         "Jourrrney is not an emergency service, and it does not call for help or contact anyone by itself. In an emergency, call your local emergency number (112 in India).",
         "The SOS button only writes a text message to contacts you chose. You send it from your phone's messaging app, and your normal text charges apply. We cannot promise that it is sent, delivered or seen, or that the location in it is right. It needs a working phone signal, so do not rely on it as your only way to get help.",
         "Prices, timings, distances, weather, transport and opening hours are approximate and can be out of date. Check the important details, such as bookings, entry rules, permits and opening times, before you travel.",
@@ -280,7 +282,7 @@ const TERMS = {
             "get into someone else's account, or pretend to be someone else;",
             "use Tia to make something harmful, or to harass anyone;",
             "use the AI features without signing in, or share an account so that someone else can;",
-            "rate a place you have not visited, post ratings you were paid or rewarded for, or use more than one account to change a place's score.",
+            "rate or review a place you have not visited, post reviews you were paid or rewarded for, give false answers on purpose, or use more than one account to change a place's score.",
           ],
         },
       ],
@@ -290,7 +292,7 @@ const TERMS = {
       body: [
         "You own what you write and the photos you choose to share. When you use Tia, you let us use them, and send them to our AI services, only to run the app and give you a reply, as the Privacy Policy explains. We do not show what you write to other users, and we do not use it for advertising.",
         "Things saved only on your phone (hearted places, saved trips, recent searches, safety settings) are not kept by us. If you remove the app or lose your phone, we cannot get them back.",
-        "Star ratings you give may be counted in the average and the number of ratings that other people see for a place. We may remove ratings that look dishonest.",
+        "Star ratings and comfort answers you give may be counted in the totals other people see for a place, including its Comfort Index. We may remove reviews that look dishonest.",
         "If you send us feedback or ideas, we may use them without owing you anything.",
       ],
     },

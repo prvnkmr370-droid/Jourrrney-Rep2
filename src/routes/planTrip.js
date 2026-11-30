@@ -26,12 +26,13 @@
  *
  * POST /plan-trip/ai
  * body: {
- *   destination: { name, state, description, bestSeason, mustEat[], packingTips[], womenSafety: { score, level } },
+ *   destination: { id, name, state, description, bestSeason, mustEat[], packingTips[] },
  *   style: { label, transport, stay, local },   // from STYLE_CONFIGS
  *   days, people, preferences[], origin, startDate,
  *   dailyBudget: number                          // budgetBreakdown[tier].perDayPerPerson
  * }
  */
+const { comfortPromptLine } = require("../lib/comfort");
 const express = require("express");
 const { GoogleGenAI } = require("@google/genai");
 const optionalAuth = require("../middleware/optionalAuth");
@@ -132,8 +133,7 @@ Traveller interests: ${prefsList}
 Origin city: ${origin || "not specified"}
 Start date: ${startDate || "flexible"}
 Budget: roughly ₹${dailyBudget} per person per day.
-Comfort Index for women and solo travellers at this destination: ${d.womenSafety?.score}/10 (level: ${d.womenSafety?.level}). If you mention it, call it the Comfort Index, never a safety score or safety rating.
-${knownBlock}
+${comfortPromptLine(d.id)}${knownBlock}
 Return ONLY a JSON object (no markdown fences, no commentary) with this exact shape:
 {
   "itinerary": [

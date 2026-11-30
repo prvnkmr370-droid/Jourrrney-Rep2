@@ -127,6 +127,13 @@ Signing in is never required to use the app, but the AI is what an account unloc
 - To remove a dishonest account's ratings: `node scripts/remove-ratings.js <email>`.
 - Ratings live in the same database as accounts: without a persistent disk they are lost on every restart.
 
+## Comfort Index
+
+The Comfort Index comes only from travellers' reviews (`src/lib/comfort.js` holds the rules): up to seven one-tap
+questions saved with a star rating, shown once 5 people have answered, counting the last two years. Nothing is typed
+in or made by AI. Question keys must match `journey-app/src/data/comfort.ts`. Check with
+`node scripts/test-comfort.js`.
+
 ## Sign-in for app-store reviewers
 
 Google Play's reviewers need sign-in details that keep working, and cannot read a code emailed to someone else.

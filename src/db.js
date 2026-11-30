@@ -55,7 +55,7 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
-  -- Star ratings people give to places (routes/ratings.js): one row per person and place, stars only.
+  -- Star ratings people give to places (routes/ratings.js): one row per person and place.
   -- Deleted with the person's account (lib/accountDeletion.js).
   CREATE TABLE IF NOT EXISTS place_ratings (
     user_id TEXT NOT NULL,
@@ -67,6 +67,20 @@ db.exec(`
     PRIMARY KEY (user_id, destination_id)
   );
   CREATE INDEX IF NOT EXISTS place_ratings_place ON place_ratings (destination_id);
+
+  -- A person's answers to the comfort questions about a place they visited, saved with their star rating
+  -- (lib/comfort.js works the Comfort Index out from these, and from nothing else). answers is JSON,
+  -- {question: 0, 1 or 2}. companion and woman are optional. Deleted with the person's account.
+  CREATE TABLE IF NOT EXISTS comfort_reviews (
+    user_id TEXT NOT NULL,
+    destination_id TEXT NOT NULL,
+    answers TEXT NOT NULL,
+    companion TEXT,
+    woman INTEGER,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, destination_id)
+  );
+  CREATE INDEX IF NOT EXISTS comfort_reviews_place ON comfort_reviews (destination_id);
 
   CREATE TABLE IF NOT EXISTS login_codes (
     email TEXT PRIMARY KEY,

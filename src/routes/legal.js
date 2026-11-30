@@ -159,7 +159,7 @@ router.get("/delete-account", (_req, res) => {
 <p class="updated">Use this page if you can't open the app, or just prefer the web. In the app, you can also go to Profile, then Settings, then Delete my account.</p>
 <div class="warn">
   <p><strong>This permanently deletes:</strong></p>
-  <ul><li>your email address and name,</li><li>the profile details you added,</li><li>your trip-planning history with Tia,</li><li>your star ratings of places,</li><li>any reports of AI replies you sent.</li></ul>
+  <ul><li>your email address and name,</li><li>the profile details you added,</li><li>your trip-planning history with Tia,</li><li>your reviews of places (star ratings and comfort answers),</li><li>any reports of AI replies you sent.</li></ul>
   <p><strong>Kept for a short time:</strong> our host keeps ordinary server logs (such as the time and internet address of a request). A copy of a report that reached us by email is deleted once the report has been dealt with. Encrypted backup copies of our database are replaced, and older ones removed, usually within 10 days.</p>
   <p>It cannot be undone. Things saved only on your phone, such as hearted places and saved trips, are not on our server and stay on your phone until you remove the app.</p>
 </div>
@@ -181,7 +181,7 @@ router.get("/delete-account", (_req, res) => {
 </section>
 
 <section id="step3" hidden>
-  <div class="done"><p><strong>Your account has been deleted.</strong></p><p>Your email address, name, profile details, trip-planning history, star ratings and any reports you sent were removed from our database. Thank you for trying Jourrrney.</p></div>
+  <div class="done"><p><strong>Your account has been deleted.</strong></p><p>Your email address, name, profile details, trip-planning history, reviews of places and any reports you sent were removed from our database. Thank you for trying Jourrrney.</p></div>
 </section>
 
 <p style="margin-top:28px">${contactHtml()}</p>`;
