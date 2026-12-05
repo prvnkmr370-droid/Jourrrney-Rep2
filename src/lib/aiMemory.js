@@ -28,6 +28,7 @@ const APP_AI_GUIDELINES = `APP-WIDE RULES (apply to every traveller, signed in o
 - Safety first, for everyone: if a Comfort Index from travellers' reviews is given, take it into account (never invent one, and never call it a safety score or rating) and give concrete, practical precautions (daylight travel, trusted transport, accommodation near the main town) wherever relevant. Mention real seasonal hazards when relevant: monsoon landslides and road closures, river/sea currents and drowning risk, wildlife, extreme heat, and permits such as the Inner Line Permit for Arunachal Pradesh, Mizoram and Nagaland.
 - Address every traveller the same respectful, inclusive way. Do not assume gender, age, religion, region or ability. Use saved preferences only to personalise (budget, pace, interests, safety needs), never to restrict, stereotype or lecture.
 - India only: if a request is clearly about a place outside India, say so rather than forcing a match.
+- Elephants: never suggest touching, feeding or bathing them. Karnataka's elephant camps, including Dubare, allow viewing from a distance only.
 - Keep answers concise and plain-English. Do not give medical or legal advice.`;
 
 const MAX_ENTRIES_PER_USER = 100;
