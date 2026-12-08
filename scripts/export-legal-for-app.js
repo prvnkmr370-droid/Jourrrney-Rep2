@@ -11,7 +11,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { UPDATED, PRIVACY, TERMS, DATA } = require("../src/legal/content");
 
-const target = path.join(__dirname, "..", "..", "journey-app", "src", "data", "legalContent.ts");
+// APP_DIR points it at another copy of the app.
+const appDir = process.env.APP_DIR || path.join(__dirname, "..", "..", "journey-app");
+const target = path.join(appDir, "src", "data", "legalContent.ts");
 
 const out = `/**
  * GENERATED FILE. Do not edit by hand.

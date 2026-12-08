@@ -17,7 +17,7 @@
  * comes from SUPPORT_EMAIL) and a pointer to the Google Play page in the app.
  */
 
-const UPDATED = "30 November 2026";
+const UPDATED = "8 December 2026";
 
 // Two optional facts about the owner, used by the Terms below. Leave them empty and the Terms use general wording
 // that is still correct; fill them in and the same sentences name them.
@@ -39,6 +39,7 @@ const PRIVACY = {
             "We do not sell your information, show ads, or follow what you do in other apps and websites.",
             "Tia's AI answers are for people who are signed in. When you are signed in, what you type to Tia is sent to AI services so they can write an answer.",
             "Without an account, nothing you type to Tia is sent to AI services.",
+            "A photo you add to a place's page is shown to others only after our team has approved it.",
             "You can delete your account and everything we keep about you at any time.",
           ],
         },
@@ -55,6 +56,7 @@ const PRIVACY = {
             "Details you choose to add to your profile: a short bio, languages, where you live, and whether you like the light or dark screen.",
             "A short history of your recent trip-planning questions and lookups (up to 100 notes), so Tia's answers can build on them. You can clear this any time in Settings.",
             "Your reviews of places, if any: star ratings and answers to the comfort questions (see \"Reviews and the Comfort Index\" below).",
+            "Photos you add to places' pages, if any (see \"Photos you add to a place\" below).",
             "A scrambled copy of the sign-in code we email you. It cannot be read back, and it stops working after 10 minutes.",
           ],
         },
@@ -64,7 +66,7 @@ const PRIVACY = {
     {
       heading: "What stays on your phone",
       body: [
-        "These are saved on your phone and are never sent to us: your recent searches, the places you heart, your saved trips, your safety settings and any emergency contacts you add, and the app's look and feel. Removing the app removes them.",
+        "These are saved on your phone and are never sent to us: your recent searches, the places you heart, your saved trips, your safety settings and any emergency contacts you add, whose photos you have chosen to hide, and the app's look and feel. Removing the app removes them.",
         "If you are planning a trip and the app asks you to sign in, what you have chosen so far (and a message to Tia that was waiting) is also saved on your phone so it is still there afterwards. It is sent only when Tia answers it after you have signed in. It is removed once your plan is made, when you sign out, or after three days.",
         "SOS: when you hold the SOS button or send a test, the app writes a text to the emergency contacts you added, with your message, the time and, if you allow location, where you are. It opens in your phone's own messaging app and goes only if you tap Send there, as a normal text from your number. It does not pass through our server. Add only people who have agreed to receive it.",
       ],
@@ -101,9 +103,19 @@ const PRIVACY = {
       ],
     },
     {
-      heading: "Photos",
+      heading: "Photos you send to Tia",
       body: [
         "If you are signed in and tap the camera or photo button in the Tia chat, the picture you choose is sent once, through our server, to an AI service to suggest a destination that looks like it. We do not keep the picture, but the AI service may use it as described under \"When you plan a trip with Tia\", so please do not send private photos. Without an account, no picture is sent.",
+      ],
+    },
+    {
+      heading: "Photos you add to a place",
+      body: [
+        "If you are signed in, you can add your own photo to a place's page. Before it is sent, we ask you to agree to the photo rules in our Terms.",
+        "We make a smaller copy and leave behind the hidden details a camera stores, such as where and when the picture was taken. We keep that copy, the place it is for, the date and your account. We do not keep the original.",
+        "A moderator from our team looks at every photo. It is shown to other people only if it is approved, together with your first name, and then anyone using Jourrrney can see it, including any people in it.",
+        "If we turn a photo down or take it down, we delete the picture and keep only a note that it was turned down and why, so that you can see it. You can remove your photo from the place's page at any time.",
+        "Anyone can report a photo or the person who added it. We keep the reason with their account or, if they are not signed in, with a scrambled form of their internet address, until our moderator has dealt with it.",
       ],
     },
     {
@@ -128,7 +140,7 @@ const PRIVACY = {
         {
           list: [
             "Render: hosts our server and our database, and keeps ordinary server logs (such as the time and internet address of a request) for a short time.",
-            "Backblaze: stores backup copies of our database, so accounts and reviews are not lost when our server restarts. The copies are encrypted before they leave our server, so Backblaze cannot read them. They may be stored outside India.",
+            "Backblaze: stores backup copies of our database, so accounts and reviews are not lost when our server restarts, and the photos people add to places. Both are encrypted before they leave our server, so Backblaze cannot read them. They may be stored outside India.",
             "Resend or Brevo: send you the sign-in code by email, and email us a copy of any report you send, so they see your email address and the report text.",
             "Google Gemini and Groq: the AI services described above.",
             "Google and Facebook (Meta): only if you choose to sign in with them.",
@@ -140,7 +152,7 @@ const PRIVACY = {
     {
       heading: "How long we keep it",
       body: [
-        "We keep your account information until you delete your account. Your AI history keeps your latest 100 notes until you clear it or delete your account. Encrypted backup copies are kept for about a week, so something you delete usually disappears from them within 10 days. Server logs are kept by our host for a short time only.",
+        "We keep your account information until you delete your account. Your AI history keeps your latest 100 notes until you clear it or delete your account. A photo you added stays until you remove it, we take it down or you delete your account; the stored file is then deleted, which can take a few days at our storage company. Encrypted backup copies are kept for about a week, so something you delete usually disappears from them within 10 days. Server logs are kept by our host for a short time only.",
       ],
     },
     {
@@ -153,7 +165,7 @@ const PRIVACY = {
             "Without the app: go to the Delete account page on our website, enter your email address and the code we send you.",
           ],
         },
-        "Deleting removes your email address, name, profile details, AI history, reviews of places and any reports you sent from our database straight away. A copy of a report that reached us by email is deleted once it has been dealt with. Encrypted backup copies are replaced, and older ones removed, usually within 10 days. It cannot be undone. Anything saved only on your phone stays there until you remove the app.",
+        "Deleting removes your email address, name, profile details, AI history, reviews of places, the photos you added and any reports you sent from our database straight away. A copy of a report that reached us by email is deleted once it has been dealt with. Encrypted backup copies are replaced, and older ones removed, usually within 10 days. It cannot be undone. Anything saved only on your phone stays there until you remove the app.",
       ],
     },
     {
@@ -191,7 +203,8 @@ const TERMS = {
             "Tia's replies are written by AI and can be wrong. Check the important details before you travel.",
             "The Comfort Index, safety tips and emergency information are general guidance, not a promise. Jourrrney is not an emergency service.",
             "Jourrrney does not take bookings or payments. A stay you book is with the property or the site you use, not with us.",
-            "Tia's AI features are for people who are signed in. Everything else works without an account.",
+            "Tia's AI features, reviews and adding photos need you to sign in. Everything else works without an account.",
+            "Photos you add are checked by our team before anyone else can see them.",
             "Please do not misuse the app or use it to harm others.",
             "You can delete your account whenever you like.",
             "These terms follow the laws of India.",
@@ -269,6 +282,27 @@ const TERMS = {
       ],
     },
     {
+      heading: "Photos you add to a place",
+      body: [
+        "If you are signed in and aged 18 or over, you can add a photo to a place's page. By adding one, you confirm that:",
+        {
+          list: [
+            "you took it yourself, or it was taken for you and you have permission to share it;",
+            "it was taken at the place you are adding it to, and the place makes up most of the picture;",
+            "you may be in it, but it is not mainly a picture of you or of other people;",
+            "anyone with you in it has agreed to it being shown, and it has no close-ups of strangers;",
+            "it does not show children, number plates, documents or other private details;",
+            "it has nothing sexual, violent, hateful, abusive, harassing, dangerous or unlawful in it;",
+            "it has no advertising, logos or watermarks, phone numbers, web addresses or large text;",
+            "you took it where photography was allowed.",
+          ],
+        },
+        "A moderator checks every photo before anyone else can see it. Photos that are mainly of people are not added. We may turn down or remove any photo, and we may stop someone who breaks these rules from adding photos or close their account.",
+        "You keep the rights to your photo. You give us free, non-exclusive permission to store it, resize it and show it in Jourrrney with your first name for as long as it is on the page. Removing the photo, or deleting your account, ends that permission, though a phone that has already loaded it may keep a copy for a short while.",
+        "If a photo breaks these rules, shows you when you did not agree, or is yours and someone else added it, tap it and choose Report, or email us using the contact below. You can also hide all photos from that person.",
+      ],
+    },
+    {
       heading: "What you must not do",
       body: [
         "When you use Jourrrney, please do not:",
@@ -282,6 +316,7 @@ const TERMS = {
             "get into someone else's account, or pretend to be someone else;",
             "use Tia to make something harmful, or to harass anyone;",
             "use the AI features without signing in, or share an account so that someone else can;",
+            "add a photo that breaks the photo rules above, or report photos dishonestly;",
             "rate or review a place you have not visited, post reviews you were paid or rewarded for, give false answers on purpose, or use more than one account to change a place's score.",
           ],
         },
@@ -290,7 +325,8 @@ const TERMS = {
     {
       heading: "What you give us",
       body: [
-        "You own what you write and the photos you choose to share. When you use Tia, you let us use them, and send them to our AI services, only to run the app and give you a reply, as the Privacy Policy explains. We do not show what you write to other users, and we do not use it for advertising.",
+        "You own what you write and the photos you choose to share. When you use Tia, you let us use what you send, and pass it to our AI services, only to run the app and give you a reply, as the Privacy Policy explains. We do not show what you send to Tia to other users, and we do not use it for advertising.",
+        "Photos you add to a place's page are different, because other people can see them: see \"Photos you add to a place\".",
         "Things saved only on your phone (hearted places, saved trips, recent searches, safety settings) are not kept by us. If you remove the app or lose your phone, we cannot get them back.",
         "Star ratings and comfort answers you give may be counted in the totals other people see for a place, including its Comfort Index. We may remove reviews that look dishonest.",
         "If you send us feedback or ideas, we may use them without owing you anything.",
@@ -398,6 +434,7 @@ const DATA = {
             "Recent trip-planning questions (latest 100): so Tia's answers can build on what you asked before. You can clear them in Settings.",
             "A scrambled sign-in code: for 10 minutes, to check the code you type.",
             "Reports you send about an AI reply or plan: the reported text, your note and the reason, so we can look into them. We also get a copy by email.",
+            "Photos you add to a place: a smaller copy without hidden details, so others can see it once our moderator approves it. Also any report you send about a photo, until it is dealt with.",
           ],
         },
       ],
@@ -405,12 +442,12 @@ const DATA = {
     {
       heading: "Sent to AI services when you use Tia",
       body: [
-        "Only when you are signed in: your message, the places you are travelling from and to, and trip details such as how many of you are going. A photo, only if you choose to share one. Never your name or email address. Without an account, nothing is sent.",
+        "Only when you are signed in: your message, the places you are travelling from and to, and trip details such as how many of you are going. A photo, only if you choose to send one to Tia; photos you add to a place do not go to AI services. Never your name or email address. Without an account, nothing is sent.",
       ],
     },
     {
       heading: "Kept only on your phone",
-      body: ["Recent searches, hearted places, saved trips, safety settings, emergency contacts you add, and the app's look and feel."],
+      body: ["Recent searches, hearted places, saved trips, safety settings, emergency contacts you add, whose photos you have hidden, and the app's look and feel."],
     },
     {
       heading: "Your location",

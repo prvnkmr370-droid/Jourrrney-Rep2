@@ -11,6 +11,9 @@ const aiMemoryRoutes = require("./routes/aiMemory");
 const legalRoutes = require("./routes/legal");
 const reportsRoutes = require("./routes/reports");
 const ratingsRoutes = require("./routes/ratings");
+const photosRoutes = require("./routes/photos");
+const moderateRoutes = require("./routes/moderate");
+const { emptyTrash } = require("./lib/photoStore");
 const db = require("./db");
 const backup = require("./lib/backup");
 
@@ -48,6 +51,9 @@ app.use("/plan-trip", planTripRoutes);
 app.use("/ai-memory", aiMemoryRoutes);
 app.use("/reports", reportsRoutes);
 app.use("/ratings", ratingsRoutes);
+// Travellers' photos, and the page where a moderator approves them before anyone else sees them.
+app.use("/photos", photosRoutes);
+app.use("/moderate", moderateRoutes);
 
 const PORT = process.env.PORT || 4000;
 // Bind to 0.0.0.0, not just localhost — the Expo Go app on your phone
@@ -56,6 +62,8 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(`Journey backend listening on http://0.0.0.0:${PORT}`);
   // Only once this server is answering: from the first save on, it is the one that writes the backup.
   backup.startBackups(db);
+  // Pictures that could not be deleted from storage last time.
+  void emptyTrash();
 });
 
 // The host says when it is about to stop the server: save the last changes first (it allows 30 seconds).

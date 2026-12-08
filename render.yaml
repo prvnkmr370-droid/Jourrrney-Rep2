@@ -63,6 +63,10 @@ services:
         value: https://jourrrney-backend.onrender.com
       - key: SUPPORT_EMAIL
         sync: false
+      # Travellers' photos (src/routes/photos.js, src/routes/moderate.js). The password for the page at /moderate,
+      # at least 12 characters. Photos also need the BACKUP_* storage below. Leave blank and photos are switched off.
+      - key: MODERATOR_PASSWORD
+        sync: false
       # Sign-in for app-store reviewers (src/lib/reviewerLogin.js). Both or neither; keep them private.
       - key: REVIEWER_EMAIL
         sync: false

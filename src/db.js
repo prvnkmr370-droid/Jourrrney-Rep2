@@ -82,6 +82,47 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS comfort_reviews_place ON comfort_reviews (destination_id);
 
+  -- Photos travellers add to a place's page (routes/photos.js). Nothing is public until a moderator approves it
+  -- (routes/moderate.js). The picture itself is in storage under id (lib/photoStore.js), not in this database.
+  -- Deleted with the person's account.
+  CREATE TABLE IF NOT EXISTS place_photos (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    destination_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    reason TEXT,
+    width INTEGER NOT NULL,
+    height INTEGER NOT NULL,
+    bytes INTEGER NOT NULL,
+    rules_accepted_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    reviewed_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS place_photos_place ON place_photos (destination_id, status);
+  CREATE INDEX IF NOT EXISTS place_photos_user ON place_photos (user_id);
+
+  -- "Report" on a traveller's photo. One per reporter and photo; user_id is empty for someone not signed in.
+  CREATE TABLE IF NOT EXISTS photo_reports (
+    photo_id TEXT NOT NULL,
+    reporter TEXT NOT NULL,
+    user_id TEXT,
+    about TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (photo_id, reporter)
+  );
+
+  -- People a moderator has stopped from adding photos.
+  CREATE TABLE IF NOT EXISTS photo_blocked_uploaders (
+    user_id TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  -- Pictures still to be deleted from storage (lib/photoStore.js).
+  CREATE TABLE IF NOT EXISTS photo_trash (
+    id TEXT PRIMARY KEY
+  );
+
   CREATE TABLE IF NOT EXISTS login_codes (
     email TEXT PRIMARY KEY,
     code_hash TEXT NOT NULL,
