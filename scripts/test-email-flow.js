@@ -58,6 +58,7 @@ async function main() {
 
   // 1. Resend: code is emailed to the typed address, not echoed back.
   process.env.NODE_ENV = "development";
+  process.env.EMAIL_DOMAIN_CHECK = "off"; // the addresses here are made up
   process.env.RESEND_API_KEY = "re_test_key";
   delete process.env.BREVO_API_KEY;
   let r = await post("/request-code", signup("Traveller@Example.test"));

@@ -28,6 +28,7 @@ const requireAuth = require("../middleware/requireAuth");
 const { configuredProvider, sendLoginCode } = require("../lib/mailer");
 const { deleteAccountById, deleteAccountByEmail } = require("../lib/accountDeletion");
 const { reviewerLogin } = require("../lib/reviewerLogin");
+const { canReceiveEmail } = require("../lib/emailDomain");
 
 const router = express.Router();
 
@@ -162,6 +163,8 @@ const needsDetails = (u) => !u.gender && u.email !== reviewerLogin()?.email;
  *        If the address already has an account this just signs that account in; nothing is overwritten. Only
  *        an account with no gender yet takes the typed gender and age check, once the code is confirmed.
  *   mode "delete": the public delete-account page. Sends a code to any address, as before.
+ *
+ * In every mode an address whose domain cannot receive email gets 400 { code: "bad_email_domain" } and nothing is sent.
  */
 router.post("/request-code", async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
@@ -205,6 +208,17 @@ router.post("/request-code", async (req, res) => {
   if (!provider && isHosted) {
     console.error("[auth] /request-code called but no email provider is configured (set RESEND_API_KEY or BREVO_API_KEY + EMAIL_FROM)");
     return res.status(503).json({ error: "Email sign-in isn't available right now. Please try again later." });
+  }
+
+  // Say so now when the part after the @ cannot receive email: otherwise the code is "sent", bounces unseen
+  // and the person waits for nothing. Checked when email is really sent; EMAIL_DOMAIN_CHECK=on/off overrides.
+  const checkDomain = process.env.EMAIL_DOMAIN_CHECK ? process.env.EMAIL_DOMAIN_CHECK === "on" : !!provider;
+  const domain = email.slice(email.lastIndexOf("@") + 1);
+  if (checkDomain && !(await canReceiveEmail(domain))) {
+    // Nothing is sent, so this does not use up the email's wait, but it counts against the network address.
+    const tooMany = throttle(email, req.ip || "unknown", { countEmail: false });
+    if (tooMany) return res.status(429).json({ error: tooMany });
+    return res.status(400).json({ code: "bad_email_domain", field: "email", error: `Incorrect email address: "@${domain}" can't receive email. Check the spelling after the @.` });
   }
 
   const existing = db.prepare("SELECT id, gender FROM users WHERE email = ?").get(email);

@@ -18,6 +18,7 @@ process.env.PHOTOS_DIR = folder;
 process.env.JWT_SECRET = "test-secret";
 process.env.EMAIL_FROM = "Jourrrney <login@example.test>";
 process.env.NODE_ENV = "development";
+process.env.EMAIL_DOMAIN_CHECK = "off"; // the addresses here are made up
 process.env.RESEND_API_KEY = "re_test_key";
 process.env.SUPPORT_EMAIL = "team@example.test";
 process.env.PUBLIC_BASE_URL = "https://example.test";

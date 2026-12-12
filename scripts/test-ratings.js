@@ -14,6 +14,7 @@ process.env.SQLITE_PATH = path.join(os.tmpdir(), `journey-ratings-test-${process
 process.env.JWT_SECRET = "test-secret";
 process.env.EMAIL_FROM = "Jourrrney <login@example.test>";
 process.env.NODE_ENV = "development";
+process.env.EMAIL_DOMAIN_CHECK = "off"; // the addresses here are made up
 process.env.RESEND_API_KEY = "re_test_key";
 delete process.env.RATINGS_START_DATE;
 
