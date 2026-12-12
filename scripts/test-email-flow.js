@@ -234,6 +234,68 @@ async function main() {
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM users WHERE email = ?").get("ghost@example.test").n, 0);
   step("a code asked for any way other than creating an account can never create one");
 
+  // 6d. Age (18+) and gender, asked by newer apps.
+  const sentBefore = received.length;
+  for (const [extra, code, field] of [
+    [{ age: 16, gender: "female" }, "age_required", "age"],
+    [{ age: "17", gender: "male" }, "age_required", "age"],
+    [{ age: "abc", gender: "male" }, "invalid_signup", "age"],
+    [{ age: 200, gender: "male" }, "invalid_signup", "age"],
+    [{ age: true, gender: "male" }, "invalid_signup", "age"],
+    [{ age: 29, gender: "robot" }, "invalid_signup", "gender"],
+    [{ age: 29, gender: "" }, "invalid_signup", "gender"],
+  ]) {
+    r = await post("/request-code", signup("young@example.test", extra));
+    assert.equal(r.status, 400, JSON.stringify(extra));
+    assert.equal(r.json.code, code, JSON.stringify(extra));
+    assert.equal(r.json.field, field, JSON.stringify(extra));
+  }
+  assert.equal(countRows("login_codes", "young@example.test"), 0);
+  assert.equal(received.length, sentBefore);
+  step("under 18, a nonsense age or an unknown gender is refused: nothing stored, nothing sent");
+
+  r = await post("/request-code", signup("grown@example.test", { age: "29", gender: "female" }));
+  assert.equal(r.status, 200);
+  assert.ok(!/29/.test(db.prepare("SELECT signup_json FROM login_codes WHERE email = ?").get("grown@example.test").signup_json.replace(/"ageConfirmedAt":"[^"]*"/, "")), "the age is not kept");
+  const grown = await post("/verify-code", { email: "grown@example.test", code: r.json.devCode });
+  assert.equal(grown.json.user.gender, "female");
+  assert.equal(grown.json.needsDetails, false);
+  assert.equal((await getMe(grown.json.token)).json.user.gender, "female");
+  step("a new account with age and gender stores the gender, not the age, and needs no further step");
+
+  assert.equal(created.json.needsDetails, true, "an account made without gender (an older app) is asked at sign-in");
+  assert.equal(back.json.needsDetails, true);
+  const details = async (token, body) => {
+    const res = await fetch(api + "/details", { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+    return { status: res.status, json: await res.json() };
+  };
+  const good = { firstName: "Vera", lastName: "Veteran", age: 41, gender: "other" };
+  assert.equal((await details(null, good)).status, 401);
+  for (const [extra, field] of [[{ age: 15 }, "age"], [{ gender: undefined }, "gender"], [{ firstName: "" }, "firstName"], [{ lastName: "" }, "lastName"], [{ age: undefined }, "age"]]) {
+    r = await details(back.json.token, { ...good, ...extra });
+    assert.equal(r.status, 400, JSON.stringify(extra));
+    assert.equal(r.json.field, field, JSON.stringify(extra));
+  }
+  assert.equal(db.prepare("SELECT gender FROM users WHERE id = ?").get(oldId).gender, null, "a refused step stores nothing");
+  r = await details(back.json.token, { ...good, firstName: "Changed" });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.user.gender, "other");
+  assert.equal(r.json.user.firstName, "Changed");
+  assert.equal(r.json.user.name, "Vera Veteran", "an existing name is not overwritten");
+  assert.ok(db.prepare("SELECT age_confirmed_at FROM users WHERE id = ?").get(oldId).age_confirmed_at);
+  step("the one-time step needs a signed-in person, all four answers and 18+, and keeps the existing name");
+
+  const olderId = "22222222-2222-4222-8222-222222222222";
+  db.prepare("INSERT INTO users (id, email, name) VALUES (?, ?, ?)").run(olderId, "older@example.test", "Omar Older");
+  r = await post("/request-code", signup("older@example.test", { firstName: "Other", lastName: "Name", age: 33, gender: "male" }));
+  const older = await post("/verify-code", { email: "older@example.test", code: r.json.devCode });
+  assert.equal(older.json.user.id, olderId);
+  assert.equal(older.json.user.name, "Omar Older", "the existing name is not overwritten");
+  assert.equal(older.json.user.gender, "male");
+  assert.equal(older.json.needsDetails, false, "not asked a second time");
+  assert.equal((await getMe(older.json.token)).json.user.gender, "male", "saved, so later sign-ins ask nothing");
+  step("an older account that fills in 'Create an account' again keeps those answers and is not asked twice");
+
   // 7. Bad address.
   r = await post("/request-code", { email: "not-an-email" });
   assert.equal(r.status, 400);

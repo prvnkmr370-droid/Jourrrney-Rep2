@@ -83,6 +83,7 @@ async function main() {
   assert.equal((await verify("000001")).status, 400);
   const signedIn = await verify(CODE);
   assert.equal(signedIn.status, 200);
+  assert.equal(signedIn.json.needsDetails, false, "reviewers are not asked for age and gender");
   assert.equal(signedIn.json.user.email, EMAIL);
   assert.equal((await call("GET", "/auth/me", null, signedIn.json.token)).status, 200);
   step("the fixed code signs in, a wrong one does not");

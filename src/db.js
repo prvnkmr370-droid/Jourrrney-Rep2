@@ -195,9 +195,9 @@ for (const [column, type] of Object.entries(profileColumns)) {
 }
 
 // Details collected when someone creates an account with their email (see routes/auth.js):
-// first and last name, and the moment they confirmed they are 18 or over. Accounts made
-// earlier, or through Google or Facebook, leave these empty.
-const accountColumns = { first_name: "TEXT", last_name: "TEXT", age_confirmed_at: "TEXT" };
+// first and last name, gender, and the moment they were checked to be 18 or over (the age itself is
+// not kept). Accounts made earlier, or through Google or Facebook, leave these empty.
+const accountColumns = { first_name: "TEXT", last_name: "TEXT", age_confirmed_at: "TEXT", gender: "TEXT" };
 for (const [column, type] of Object.entries(accountColumns)) {
   if (!existingColumns.has(column)) {
     db.exec(`ALTER TABLE users ADD COLUMN ${column} ${type}`);

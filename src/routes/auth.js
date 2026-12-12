@@ -111,6 +111,21 @@ function cleanName(raw, label) {
   return { value };
 }
 
+const GENDERS = ["male", "female", "other"];
+const MIN_AGE = 18;
+const MAX_AGE = 120;
+
+/** The typed age: { ok: true } when it is a whole number from 18 to 120. It is only checked, never stored. */
+function checkAge(raw) {
+  const text = typeof raw === "number" || typeof raw === "string" ? String(raw).trim() : "";
+  const age = /^\d{1,3}$/.test(text) ? Number(text) : NaN;
+  if (!Number.isInteger(age) || age < 1 || age > MAX_AGE) return { code: "invalid_signup", error: "Enter your age in years, for example 29." };
+  if (age < MIN_AGE) return { code: "age_required", error: "You need to be 18 or older to have a Jourrrney account." };
+  return { ok: true };
+}
+
+const GENDER_ERROR = "Choose your gender.";
+
 const NO_ACCOUNT_ERROR = "There's no Jourrrney account for this email yet. Create one to continue.";
 
 /** Keeps one open sign-in code per address (hashed), with its wrong-guess count back at zero. */
@@ -130,7 +145,10 @@ function ensureReviewerAccount(email) {
 }
 
 /** What the app is told about a signed-in person. */
-const userPayload = (u) => ({ id: u.id, email: u.email, name: u.name, firstName: u.first_name ?? null, lastName: u.last_name ?? null });
+const userPayload = (u) => ({ id: u.id, email: u.email, name: u.name, firstName: u.first_name ?? null, lastName: u.last_name ?? null, gender: u.gender ?? null });
+
+/** True when an email sign-in should still ask for age and gender (asked once). App-store reviewers are not asked. */
+const needsDetails = (u) => !u.gender && u.email !== reviewerLogin()?.email;
 
 /**
  * POST /auth/request-code { email, mode?, firstName?, lastName?, ageConfirmed? }
@@ -138,9 +156,11 @@ const userPayload = (u) => ({ id: u.id, email: u.email, name: u.name, firstName:
  *   mode "signin" (the default, so an older app behaves as "sign in"): the address must already have an
  *        account. If it has none the answer is 404 { code: "no_account" } and nothing is sent, so the app can
  *        offer to create one. Accounts are NEVER created from a sign-in.
- *   mode "signup": first name, last name and `ageConfirmed: true` (the person ticked "I am 18 or older") are
- *        required. They wait next to the emailed code and the account is made only when the code is confirmed.
- *        If the address already has an account this just signs that account in; nothing is overwritten.
+ *   mode "signup": first name, last name and `ageConfirmed: true` are required. Newer apps also send `age`
+ *        (checked to be 18 or over, not stored) and `gender`; older installed apps send neither, so both are
+ *        optional here. The details wait next to the emailed code; the account is made when it is confirmed.
+ *        If the address already has an account this just signs that account in; nothing is overwritten. Only
+ *        an account with no gender yet takes the typed gender and age check, once the code is confirmed.
  *   mode "delete": the public delete-account page. Sends a code to any address, as before.
  */
 router.post("/request-code", async (req, res) => {
@@ -169,7 +189,13 @@ router.post("/request-code", async (req, res) => {
     if (req.body?.ageConfirmed !== true) {
       return res.status(400).json({ code: "age_required", field: "ageConfirmed", error: "Please confirm that you are 18 or older to create an account." });
     }
-    signup = { firstName: first.value, lastName: last.value, ageConfirmedAt: new Date().toISOString() };
+    if (req.body?.age !== undefined) {
+      const age = checkAge(req.body.age);
+      if (!age.ok) return res.status(400).json({ code: age.code, field: "age", error: age.error });
+    }
+    const gender = req.body?.gender;
+    if (gender !== undefined && !GENDERS.includes(gender)) return res.status(400).json({ code: "invalid_signup", field: "gender", error: GENDER_ERROR });
+    signup = { firstName: first.value, lastName: last.value, gender: gender ?? null, ageConfirmedAt: new Date().toISOString() };
   }
 
   const provider = configuredProvider();
@@ -181,7 +207,7 @@ router.post("/request-code", async (req, res) => {
     return res.status(503).json({ error: "Email sign-in isn't available right now. Please try again later." });
   }
 
-  const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+  const existing = db.prepare("SELECT id, gender FROM users WHERE email = ?").get(email);
   if (mode === "signin" && !existing) {
     // Nothing is sent, so this does not use up the email's wait (the person goes straight on to create the
     // account), but it still counts against the network address.
@@ -194,9 +220,10 @@ router.post("/request-code", async (req, res) => {
   if (limited) return res.status(429).json({ error: limited });
 
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
-  // The typed details are kept only if they will be used: for an address that already has an account the
-  // code just signs in, so they are dropped.
-  saveLoginCode(email, code, signup && !existing ? JSON.stringify(signup) : null);
+  // The typed details are kept only if they will be used: for a new account, or to fill in the gender an older
+  // account is still missing (so it is not asked for again after the code). Otherwise the code just signs in.
+  const useDetails = signup && (!existing || (signup.gender && !existing.gender));
+  saveLoginCode(email, code, useDetails ? JSON.stringify(signup) : null);
 
   if (provider) {
     try {
@@ -260,15 +287,44 @@ router.post("/verify-code", (req, res) => {
   let user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
   if (!user) {
     if (!checked.signup) return res.status(400).json({ code: "no_account", error: NO_ACCOUNT_ERROR });
-    const { firstName, lastName, ageConfirmedAt } = checked.signup;
+    const { firstName, lastName, ageConfirmedAt, gender = null } = checked.signup;
     const id = crypto.randomUUID();
-    db.prepare("INSERT INTO users (id, email, name, first_name, last_name, age_confirmed_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .run(id, email, `${firstName} ${lastName}`, firstName, lastName, ageConfirmedAt);
+    db.prepare("INSERT INTO users (id, email, name, first_name, last_name, age_confirmed_at, gender) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .run(id, email, `${firstName} ${lastName}`, firstName, lastName, ageConfirmedAt, gender);
     user = db.prepare("SELECT * FROM users WHERE id = ?").get(id);
+  } else if (!user.gender && checked.signup?.gender) {
+    // An older account that filled in "Create an account" again: keep the answers so it is asked only once.
+    const { firstName, lastName, ageConfirmedAt, gender } = checked.signup;
+    db.prepare(
+      `UPDATE users SET gender = ?, age_confirmed_at = COALESCE(age_confirmed_at, ?),
+         first_name = COALESCE(first_name, ?), last_name = COALESCE(last_name, ?) WHERE id = ?`,
+    ).run(gender, ageConfirmedAt, firstName, lastName, user.id);
+    user = db.prepare("SELECT * FROM users WHERE id = ?").get(user.id);
   }
 
   const token = jwt.sign({ sub: user.id }, JWT_SECRET, { expiresIn: "30d" });
-  res.json({ token, user: userPayload(user) });
+  res.json({ token, user: userPayload(user), needsDetails: needsDetails(user) });
+});
+
+// POST /auth/details { firstName, lastName, age, gender } — the one-time "one more step" for an email account
+// that has no gender yet (made before it was asked, or by an older app). All four are required.
+router.post("/details", requireAuth, (req, res) => {
+  const first = cleanName(req.body?.firstName, "first name");
+  if (first.error) return res.status(400).json({ code: "invalid_signup", field: "firstName", error: first.error });
+  const last = cleanName(req.body?.lastName, "last name");
+  if (last.error) return res.status(400).json({ code: "invalid_signup", field: "lastName", error: last.error });
+  const age = checkAge(req.body?.age);
+  if (!age.ok) return res.status(400).json({ code: age.code, field: "age", error: age.error });
+  if (!GENDERS.includes(req.body?.gender)) return res.status(400).json({ code: "invalid_signup", field: "gender", error: GENDER_ERROR });
+
+  // The name shown elsewhere is only filled in if the account has none, so a name from Google is not overwritten.
+  db.prepare(
+    `UPDATE users SET first_name = @first, last_name = @last, gender = @gender,
+       name = COALESCE(NULLIF(name, ''), @first || ' ' || @last),
+       age_confirmed_at = COALESCE(age_confirmed_at, @now)
+     WHERE id = @id`,
+  ).run({ first: first.value, last: last.value, gender: req.body.gender, now: new Date().toISOString(), id: req.userId });
+  res.json({ user: userPayload(db.prepare("SELECT * FROM users WHERE id = ?").get(req.userId)) });
 });
 
 // POST /auth/google { idToken } — sign in/up with a Google-issued ID token
@@ -331,7 +387,7 @@ router.post("/delete-with-code", (req, res) => {
 
 // GET /auth/me — requires Authorization: Bearer <token>
 router.get("/me", requireAuth, (req, res) => {
-  const user = db.prepare("SELECT id, email, name, first_name, last_name, created_at FROM users WHERE id = ?").get(req.userId);
+  const user = db.prepare("SELECT id, email, name, first_name, last_name, gender, created_at FROM users WHERE id = ?").get(req.userId);
   if (!user) return res.status(401).json({ error: "Account not found." });
   res.json({ user: { ...userPayload(user), created_at: user.created_at } });
 });
